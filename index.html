@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>신입간호사 의학용어 스피드퀴즈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #2a3550;
+    --accent: #00d4aa;
+    --accent2: #4f8cff;
+    --danger: #ff4d6d;
+    --warn: #fbbf24;
+    --text: #e8edf7;
+    --muted: #6b7fa3;
+    --correct: #00d4aa;
+    --wrong: #ff4d6d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* iOS Safari: force pointer cursor on all interactive elements */
+  button,
+  .pill,
+  .mode-card,
+  .dir-card,
+  .start-btn,
+  .submit-btn,
+  .next-btn,
+  .result-btn,
+  .choice-btn,
+  [onclick],
+  [data-cat],
+  [data-dir],
+  [data-mode] {
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: rgba(0, 212, 170, 0.2);
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* Allow text selection in input fields */
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    width: 100%;
+    max-width: 480px;
+    padding: 2rem 1.5rem 1rem;
+    text-align: center;
+  }
+  .app-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .app-subtitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 1.25rem 4rem;
+    flex: 1;
+  }
+
+  /* ── SCREEN TRANSITIONS ── */
+  .screen { display: none !important; }
+  .screen.active { display: block !important; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ── SETUP SCREEN ── */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,170,0.1);
+  }
+  .pill:hover:not(.active) { border-color: var(--muted); color: var(--text); }
+
+  .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card {
+    padding: 1.1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .mode-card.active {
+    border-color: var(--accent2);
+    background: rgba(79,140,255,0.1);
+  }
+  .mode-card:hover:not(.active) { border-color: var(--muted); }
+  .mode-card-icon { font-size: 22px; margin-bottom: 0.4rem; }
+  .mode-card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .mode-card-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .dir-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .dir-card {
+    padding: 0.8rem 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .dir-card.active { border-color: var(--warn); background: rgba(251,191,36,0.08); color: var(--warn); }
+  .dir-card:hover:not(.active) { border-color: var(--muted); }
+  .dir-card-title { font-size: 13px; font-weight: 700; }
+  .dir-card-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .dir-card.active .dir-card-sub { color: rgba(251,191,36,0.7); }
+
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+  }
+  .count-row label { font-size: 13px; color: var(--muted); flex: 1; }
+  .count-row input[type=range] { flex: 2; accent-color: var(--accent); }
+  .count-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 1rem;
+    margin-top: 2rem;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.05em;
+  }
+  .start-btn:hover { opacity: 0.9; }
+  .start-btn:active { transform: scale(0.98); }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .quiz-score {
+    display: flex;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .score-o { color: var(--correct); }
+  .score-x { color: var(--wrong); }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .quiz-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(79,140,255,0.4);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-bottom: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .q-label { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .q-word {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    word-break: keep-all;
+  }
+  .q-sub { font-size: 13px; color: var(--muted); margin-top: 0.5rem; }
+
+  /* ── MULTIPLE CHOICE ── */
+  .choices { display: grid; gap: 10px; }
+  .choice-btn {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent2); background: rgba(79,140,255,0.07); }
+  .choice-btn .choice-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 18px;
+  }
+  .choice-btn.correct { border-color: var(--correct); background: rgba(0,212,170,0.12); color: var(--correct); }
+  .choice-btn.wrong { border-color: var(--wrong); background: rgba(255,77,109,0.12); color: var(--wrong); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* ── SHORT ANSWER ── */
+  .short-answer-area { display: flex; flex-direction: column; gap: 10px; }
+  .answer-input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+    font-family: 'Noto Sans KR', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: center;
+  }
+  .answer-input:focus { border-color: var(--accent2); }
+  .answer-input.correct { border-color: var(--correct); background: rgba(0,212,170,0.08); }
+  .answer-input.wrong { border-color: var(--wrong); background: rgba(255,77,109,0.08); }
+  .submit-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: none;
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .submit-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── FEEDBACK ── */
+  .feedback-box {
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    margin-top: 0.75rem;
+    display: none;
+  }
+  .feedback-box.correct { background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.3); }
+  .feedback-box.wrong { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3); }
+  .feedback-result {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .feedback-box.correct .feedback-result { color: var(--correct); }
+  .feedback-box.wrong .feedback-result { color: var(--wrong); }
+  .feedback-answer { font-size: 14px; color: var(--text); }
+  .feedback-sub { font-size: 12px; color: var(--muted); margin-top: 0.25rem; }
+
+  .next-btn {
+    width: 100%;
+    padding: 0.9rem;
+    margin-top: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+    display: none;
+  }
+  .next-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── RESULT SCREEN ── */
+  .result-screen-inner { padding: 2rem 0; text-align: center; }
+  .result-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    background: rgba(0,212,170,0.06);
+  }
+  .result-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .result-pct-label { font-size: 12px; color: var(--muted); }
+  .result-msg { font-size: 20px; font-weight: 700; margin-bottom: 0.5rem; }
+  .result-detail { font-size: 14px; color: var(--muted); margin-bottom: 2rem; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .result-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 0.5rem;
+    text-align: center;
+  }
+  .result-stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .result-stat-val.green { color: var(--correct); }
+  .result-stat-val.red { color: var(--wrong); }
+  .result-stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .result-btn {
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .result-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .result-btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    border: none;
+    font-weight: 700;
+  }
+  .result-btn.primary:hover { opacity: 0.9; }
+
+  /* ── WRONG LIST ── */
+  .wrong-list { margin-top: 1.5rem; text-align: left; }
+  .wrong-list-title {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .wrong-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .wrong-item-q { color: var(--muted); }
+  .wrong-item-a { color: var(--text); font-weight: 500; }
+
+  @media (max-width: 480px) {
+    .q-word { font-size: 26px; }
+    .result-pct { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">Speed Quiz</div>
+  <div class="app-subtitle">신입간호사 의학용어</div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════ SETUP SCREEN ══════════ -->
+  <div class="screen active" id="setupScreen">
+
+    <div class="section-label">카테고리 선택</div>
+    <div class="pill-group" id="catGroup">
+      <button type="button" class="pill active" data-cat="all">전체</button>
+      <button type="button" class="pill" data-cat="신경">신경</button>
+      <button type="button" class="pill" data-cat="심장">심장</button>
+      <button type="button" class="pill" data-cat="호흡">호흡</button>
+      <button type="button" class="pill" data-cat="비뇨">비뇨</button>
+      <button type="button" class="pill" data-cat="근골격">근골격</button>
+      <button type="button" class="pill" data-cat="소화">소화</button>
+      <button type="button" class="pill" data-cat="내분비">내분비</button>
+      <button type="button" class="pill" data-cat="여성">여성</button>
+      <button type="button" class="pill" data-cat="검사">검사</button>
+      <button type="button" class="pill" data-cat="처치">처치</button>
+      <button type="button" class="pill" data-cat="해부">해부</button>
+    </div>
+
+    <div class="section-label">퀴즈 방향</div>
+    <div class="dir-cards">
+      <div class="dir-card active" role="button" tabindex="0" data-dir="ko-en">
+        <div class="dir-card-title">한 → 영</div>
+        <div class="dir-card-sub">한국어 보고 영어</div>
+      </div>
+      <div class="dir-card" role="button" tabindex="0" data-dir="en-ko">
+        <div class="dir-card-title">영 → 한</div>
+        <div class="dir-card-sub">영어 보고 한국어</div>
+      </div>
+      <div class="dir-card" role="button" tabindex="0" data-dir="abbr">
+        <div class="dir-card-title">약어 → 뜻</div>
+        <div class="dir-card-sub">약어 맞추기</div>
+      </div>
+    </div>
+
+    <div class="section-label">퀴즈 유형</div>
+    <div class="mode-cards">
+      <div class="mode-card active" role="button" tabindex="0" data-mode="mc">
+        <div class="mode-card-icon">🔢</div>
+        <div class="mode-card-title">객관식</div>
+        <div class="mode-card-desc">4개 보기 중 선택</div>
+      </div>
+      <div class="mode-card" role="button" tabindex="0" data-mode="sa">
+        <div class="mode-card-icon">✍️</div>
+        <div class="mode-card-title">주관식</div>
+        <div class="mode-card-desc">직접 타이핑</div>
+      </div>
+    </div>
+
+    <div class="section-label">문제 수</div>
+    <div class="count-row">
+      <label>문제 수</label>
+      <input type="range" id="countRange" min="5" max="50" step="5" value="20">
+      <div class="count-val" id="countVal">20</div>
+    </div>
+
+    <button type="button" class="start-btn" id="startBtn">퀴즈 시작 →</button>
+  </div>
+
+  <!-- ══════════ QUIZ SCREEN ══════════ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-topbar">
+      <div class="quiz-progress-text" id="progressText">1 / 20</div>
+      <div class="quiz-score">
+        <span class="score-o">O: <span id="scoreO">0</span></span>
+        <span class="score-x">X: <span id="scoreX">0</span></span>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="quiz-badge" id="quizBadge">카테고리</div>
+    <div class="question-card">
+      <div class="q-label" id="qLabel">맞춰보세요</div>
+      <div class="q-word" id="qWord">...</div>
+      <div class="q-sub" id="qSub"></div>
+    </div>
+
+    <!-- Multiple Choice -->
+    <div id="mcArea" class="choices"></div>
+
+    <!-- Short Answer -->
+    <div id="saArea" class="short-answer-area" style="display:none">
+      <input type="text" class="answer-input" id="saInput" placeholder="정답을 입력하세요">
+      <button type="button" class="submit-btn" id="submitBtn">제출하기</button>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div class="feedback-result" id="feedbackResult"></div>
+      <div class="feedback-answer" id="feedbackAnswer"></div>
+      <div class="feedback-sub" id="feedbackSub"></div>
+    </div>
+
+    <button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>
+  </div>
+
+  <!-- ══════════ RESULT SCREEN ══════════ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-screen-inner">
+      <div class="result-circle">
+        <div class="result-pct" id="resultPct">0%</div>
+        <div class="result-pct-label">정답률</div>
+      </div>
+      <div class="result-msg" id="resultMsg">수고하셨어요!</div>
+      <div class="result-detail" id="resultDetail"></div>
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="result-stat-val" id="rTotal">0</div>
+          <div class="result-stat-label">총 문제</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val green" id="rCorrect">0</div>
+          <div class="result-stat-label">정답</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val red" id="rWrong">0</div>
+          <div class="result-stat-label">오답</div>
+        </div>
+      </div>
+      <div class="result-btns">
+        <button type="button" class="result-btn" id="retryWrongBtn">오답만 다시</button>
+        <button type="button" class="result-btn primary" id="goSetupBtn">처음으로</button>
+      </div>
+      <div class="wrong-list" id="wrongList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORDS = [
+  {ko:'뇌졸중',en:'stroke / CVA',abbr:'CVA',abbrFull:'CerebroVascularAccident',cat:'신경'},
+  {ko:'뇌경색',en:'cerebral infarction',abbr:'',cat:'신경'},
+  {ko:'일과성허혈성발작',en:'TIA',abbr:'TIA',abbrFull:'Transient Ischemic Attack',cat:'신경'},
+  {ko:'죽상경화',en:'Atherosclerosis',abbr:'',cat:'신경'},
+  {ko:'편마비',en:'hemiplegia',abbr:'',cat:'신경'},
+  {ko:'편측 부전마비',en:'hemiparesis',abbr:'',cat:'신경'},
+  {ko:'사지마비',en:'quadriplegia',abbr:'',cat:'신경'},
+  {ko:'어지럼증',en:'dizziness',abbr:'',cat:'신경'},
+  {ko:'현훈',en:'vertigo',abbr:'',cat:'신경'},
+  {ko:'뇌내출혈',en:'ICH',abbr:'ICH',abbrFull:'IntraCerebral Hemorrhage',cat:'신경'},
+  {ko:'경막상 혈종',en:'EDH',abbr:'EDH',abbrFull:'EpiDural Hematoma hemorrhage',cat:'신경'},
+  {ko:'천공배액술',en:'burrhole drainage',abbr:'',cat:'신경'},
+  {ko:'체외배액술',en:'EVD',abbr:'EVD',abbrFull:'External Ventricular Drainage',cat:'신경'},
+  {ko:'수막염',en:'meningitis',abbr:'',cat:'신경'},
+  {ko:'뇌염',en:'encephalitis',abbr:'',cat:'신경'},
+  {ko:'경직',en:'rigidity',abbr:'',cat:'신경'},
+  {ko:'간질',en:'Epilepsy',abbr:'',cat:'신경'},
+  {ko:'경련',en:'convulsion',abbr:'',cat:'신경'},
+  {ko:'발작',en:'seizure',abbr:'',cat:'신경'},
+  {ko:'실신',en:'syncope',abbr:'',cat:'신경'},
+  {ko:'편두통',en:'migraine',abbr:'',cat:'신경'},
+  {ko:'불안',en:'anxiety',abbr:'',cat:'신경'},
+  {ko:'치매',en:'dementia',abbr:'',cat:'신경'},
+  {ko:'진전',en:'Delirium',abbr:'',cat:'신경'},
+  {ko:'섬망',en:'Tremens',abbr:'',cat:'신경'},
+  {ko:'안면신경마비',en:'facial palsy',abbr:'',cat:'신경'},
+  {ko:'뇌혈관조영술',en:'cerebral angiography',abbr:'',cat:'신경'},
+  {ko:'뇌성마비',en:'cerebral palsy',abbr:'CP',abbrFull:'cerebral palsy',cat:'신경'},
+  {ko:'중추신경계',en:'CNS',abbr:'CNS',abbrFull:'central nervous system',cat:'신경'},
+  {ko:'요추천자',en:'CSF tapping',abbr:'CSF',abbrFull:'CerebraospinalFluid tapping',cat:'신경'},
+  {ko:'전두엽',en:'Frontal lobe',abbr:'',cat:'해부'},
+  {ko:'두정엽',en:'parietal lobe',abbr:'',cat:'해부'},
+  {ko:'측두엽',en:'temporal lobe',abbr:'',cat:'해부'},
+  {ko:'후두엽',en:'occipital lobe',abbr:'',cat:'해부'},
+  {ko:'전대뇌동맥',en:'anterior cerebral artery',abbr:'',cat:'해부'},
+  {ko:'중대뇌동맥',en:'middle cerebral artery',abbr:'',cat:'해부'},
+  {ko:'후대뇌동맥',en:'posterior cerebral artery',abbr:'',cat:'해부'},
+  {ko:'개방정복과 내부고정',en:'ORIF',abbr:'ORIF',abbrFull:'Open Reduction with Internal Fixation',cat:'근골격'},
+  {ko:'폐쇄정복과 내부고정',en:'CRIF',abbr:'CRIF',abbrFull:'Closed Reduction with Internal Fixation',cat:'근골격'},
+  {ko:'전슬관절치환술',en:'TKRA',abbr:'TKRA',abbrFull:'Total Knee Replacement Arthroplasty',cat:'근골격'},
+  {ko:'전고관절치환술',en:'THRA',abbr:'THRA',abbrFull:'Total Hip Replacement Arthroplasty',cat:'근골격'},
+  {ko:'절단',en:'amputation',abbr:'',cat:'근골격'},
+  {ko:'추간원판탈출증',en:'HIVD',abbr:'HIVD',abbrFull:'Herniated intervertebral disk',cat:'근골격'},
+  {ko:'추궁절제술',en:'laminectomy',abbr:'',cat:'근골격'},
+  {ko:'요통',en:'low back pain',abbr:'LBP',abbrFull:'low back pain',cat:'근골격'},
+  {ko:'무혈관성 괴사',en:'AVN',abbr:'AVN',abbrFull:'avascular necrosis',cat:'근골격'},
+  {ko:'류마티스성 관절염',en:'RA',abbr:'RA',abbrFull:'rheumatoid arthritis',cat:'근골격'},
+  {ko:'갑상선기능항진증',en:'Hyperthyroidism',abbr:'',cat:'내분비'},
+  {ko:'갑상선기능저하증',en:'Hypothyroidism',abbr:'',cat:'내분비'},
+  {ko:'당뇨병',en:'Diabetes Mellitus',abbr:'DM',abbrFull:'Diabetes Mellitus',cat:'내분비'},
+  {ko:'갑상선기능검사',en:'TFT',abbr:'TFT',abbrFull:'Thyroid Function Test',cat:'내분비'},
+  {ko:'부신피질 자극 호르몬',en:'ACTH',abbr:'ACTH',abbrFull:'adrenocorticotrophic hormone',cat:'내분비'},
+  {ko:'코피',en:'epistaxis',abbr:'',cat:'호흡'},
+  {ko:'콧물',en:'rhinorrhea',abbr:'',cat:'호흡'},
+  {ko:'무호흡',en:'apnea',abbr:'',cat:'호흡'},
+  {ko:'과환기',en:'hyperventilation',abbr:'',cat:'호흡'},
+  {ko:'객혈',en:'hemoptysis',abbr:'',cat:'호흡'},
+  {ko:'토혈',en:'hematemesis',abbr:'',cat:'호흡'},
+  {ko:'딸꾹질',en:'hiccup',abbr:'',cat:'호흡'},
+  {ko:'기관지염',en:'bronchitis',abbr:'',cat:'호흡'},
+  {ko:'기관지 확장증',en:'bronchiectasis',abbr:'',cat:'호흡'},
+  {ko:'천식',en:'asthma',abbr:'',cat:'호흡'},
+  {ko:'폐렴',en:'pneumonia',abbr:'',cat:'호흡'},
+  {ko:'폐결핵',en:'pulmonary tuberculosis',abbr:'TB',abbrFull:'tuberculosis',cat:'호흡'},
+  {ko:'폐농양',en:'pulmonary abscess',abbr:'',cat:'호흡'},
+  {ko:'폐수종',en:'pulmonary edema',abbr:'',cat:'호흡'},
+  {ko:'흉수',en:'pleural effusion',abbr:'',cat:'호흡'},
+  {ko:'혈흉',en:'hemothorax',abbr:'',cat:'호흡'},
+  {ko:'기흉',en:'pneumothorax',abbr:'',cat:'호흡'},
+  {ko:'폐기능검사',en:'PFT',abbr:'PFT',abbrFull:'pulmonary Function Test',cat:'호흡'},
+  {ko:'상기도감염',en:'URI',abbr:'URI',abbrFull:'Upper Respiratory Infection',cat:'호흡'},
+  {ko:'만성 폐쇄성 폐질환',en:'COPD',abbr:'COPD',abbrFull:'chronic obstructive pulmonary disease',cat:'호흡'},
+  {ko:'성인성 호흡 장애 증후군',en:'ARDS',abbr:'ARDS',abbrFull:'adult respiratory distress syndrome',cat:'호흡'},
+  {ko:'급성 호흡 부전',en:'ARF',abbr:'ARF',abbrFull:'acute respiratory failure',cat:'호흡'},
+  {ko:'요로감염',en:'UTI',abbr:'UTI',abbrFull:'Urinary Tract Infection',cat:'비뇨'},
+  {ko:'신우신염',en:'APN',abbr:'APN',abbrFull:'Acute PyeloNephritis',cat:'비뇨'},
+  {ko:'만성신부전',en:'CRF',abbr:'CRF',abbrFull:'Chronic Renal Failure',cat:'비뇨'},
+  {ko:'급성신부전',en:'ARF',abbr:'ARF',abbrFull:'Acute Renal Failure',cat:'비뇨'},
+  {ko:'요실금',en:'urinary incontinence',abbr:'',cat:'비뇨'},
+  {ko:'배뇨곤란',en:'dysuria',abbr:'',cat:'비뇨'},
+  {ko:'혈뇨',en:'hematuria',abbr:'',cat:'비뇨'},
+  {ko:'신장·요관·방광',en:'KUB',abbr:'KUB',abbrFull:'Kidney, Ureter & bladder',cat:'비뇨'},
+  {ko:'정맥내 신우조영술',en:'IVP',abbr:'IVP',abbrFull:'IntraVenous Pyelography',cat:'비뇨'},
+  {ko:'양성전립선비대증',en:'BPH',abbr:'BPH',abbrFull:'Benign Prostatic Hypertrophy',cat:'비뇨'},
+  {ko:'복막 투석',en:'PD',abbr:'PD',abbrFull:'peritoneal dialysis',cat:'비뇨'},
+  {ko:'혈액투석',en:'HD',abbr:'HD',abbrFull:'hemodialysis',cat:'비뇨'},
+  {ko:'전자궁적출술',en:'TAH',abbr:'TAH',abbrFull:'Total Abdominal Hysterectomy',cat:'여성'},
+  {ko:'자궁근종',en:'uterine myoma',abbr:'',cat:'여성'},
+  {ko:'골반염증성질환',en:'PID',abbr:'PID',abbrFull:'Pelvic Inflammatory Disease',cat:'여성'},
+  {ko:'자궁경관확장과 내막소파술',en:'D&C',abbr:'D&C',abbrFull:'Dilation And Curettage',cat:'여성'},
+  {ko:'최종월경기',en:'LMP',abbr:'LMP',abbrFull:'Last Menstural Period',cat:'여성'},
+  {ko:'심폐소생술',en:'CPCR',abbr:'CPCR',abbrFull:'Cardio Pulmonary-Cerebral Resuscitation',cat:'심장'},
+  {ko:'심방 세동',en:'atrial fibrillation',abbr:'Af',abbrFull:'atrial fibrillation',cat:'심장'},
+  {ko:'심방 조동',en:'atrial flutter',abbr:'AF',abbrFull:'atrial flutter',cat:'심장'},
+  {ko:'급성 심근 경색',en:'AMI',abbr:'AMI',abbrFull:'acute myocardial infarction',cat:'심장'},
+  {ko:'협심증',en:'angina pectoris',abbr:'AP',abbrFull:'angina pectoris',cat:'심장'},
+  {ko:'울혈성 심부전',en:'CHF',abbr:'CHF',abbrFull:'congestive heart failure',cat:'심장'},
+  {ko:'심혈관 혈전증',en:'DVT',abbr:'DVT',abbrFull:'deep vein thrombosis',cat:'심장'},
+  {ko:'관상동맥 측로 이식',en:'CABG',abbr:'CABG',abbrFull:'coronary artery bypass graft',cat:'심장'},
+  {ko:'허혈성 심질환',en:'IHD',abbr:'IHD',abbrFull:'ischemic heart disease',cat:'심장'},
+  {ko:'경피적 관상동맥 성형',en:'PTCA',abbr:'PTCA',abbrFull:'percutaneous transluminal coronary angioplasty',cat:'심장'},
+  {ko:'경피적 관상동맥 중재술',en:'PCI',abbr:'PCI',abbrFull:'Percutaneous coronary intervention',cat:'심장'},
+  {ko:'중심정맥압',en:'CVP',abbr:'CVP',abbrFull:'central venous pressure',cat:'심장'},
+  {ko:'심실성 기외 수축',en:'PVC',abbr:'PVC',abbrFull:'premature ventricular contraction',cat:'심장'},
+  {ko:'췌장염',en:'pancreatitis',abbr:'',cat:'소화'},
+  {ko:'담낭염',en:'cholecystitis',abbr:'',cat:'소화'},
+  {ko:'위식도 역류질환',en:'GERD',abbr:'GERD',abbrFull:'gastroesophageal reflux disease',cat:'소화'},
+  {ko:'담낭',en:'GB',abbr:'GB',abbrFull:'gall bladder',cat:'소화'},
+  {ko:'간세포 암',en:'HCC',abbr:'HCC',abbrFull:'hepatocellular carcinoma',cat:'소화'},
+  {ko:'간경화',en:'liver cirrhosis',abbr:'LC',abbrFull:'liver cirrhosis',cat:'소화'},
+  {ko:'내시경 역행성 담췌관검사법',en:'ERCP',abbr:'ERCP',abbrFull:'endoscopic retrograde cholangiopancreatography',cat:'소화'},
+  {ko:'체외 충격파 쇄석술',en:'ESWL',abbr:'ESWL',abbrFull:'extracorporeal shockwave lithotripsy',cat:'소화'},
+  {ko:'동맥혈 가스 분석',en:'ABGA',abbr:'ABGA',abbrFull:'arterial blood gas analysis',cat:'검사'},
+  {ko:'총혈구수',en:'CBC',abbr:'CBC',abbrFull:'complete blood count',cat:'검사'},
+  {ko:'골밀도 검사',en:'BMD',abbr:'BMD',abbrFull:'bone mineral density',cat:'검사'},
+  {ko:'심전도',en:'ECG',abbr:'ECG',abbrFull:'electrocardiogram',cat:'검사'},
+  {ko:'뇌전도',en:'EEG',abbr:'EEG',abbrFull:'electroencephalogram',cat:'검사'},
+  {ko:'근전도',en:'EMG',abbr:'EMG',abbrFull:'electromyograph',cat:'검사'},
+  {ko:'자기공명 영상',en:'MRI',abbr:'MRI',abbrFull:'magnetic resonance imaging',cat:'검사'},
+  {ko:'공복시 혈당',en:'FBS',abbr:'FBS',abbrFull:'fasting blood sugar',cat:'검사'},
+  {ko:'글라스고 의식수준 사정',en:'GCS',abbr:'GCS',abbrFull:'glasgow coma scale',cat:'검사'},
+  {ko:'치매 진단검사',en:'GDS',abbr:'GDS',abbrFull:'Global deterioration scale',cat:'검사'},
+  {ko:'소변분석',en:'U/A',abbr:'U/A',abbrFull:'urinalysis',cat:'검사'},
+  {ko:'운동부하 검사',en:'TMT',abbr:'TMT',abbrFull:'treadmil test',cat:'검사'},
+  {ko:'폐기능검사',en:'PFT',abbr:'PFT',abbrFull:'pulmonary Function Test',cat:'검사'},
+  {ko:'식도 초음파',en:'TEE',abbr:'TEE',abbrFull:'Transesophageal Echocardiography',cat:'검사'},
+  {ko:'절개 배농',en:'incision and drainage',abbr:'I&D',abbrFull:'incision and drainage',cat:'처치'},
+  {ko:'변연절제술',en:'debridement',abbr:'',cat:'처치'},
+  {ko:'흉곽천자',en:'thoracentesis',abbr:'',cat:'처치'},
+  {ko:'절대안정',en:'ABR',abbr:'ABR',abbrFull:'absolute bed rest',cat:'처치'},
+  {ko:'일상생활 활동',en:'ADL',abbr:'ADL',abbrFull:'activities of daily living',cat:'처치'},
+  {ko:'자의퇴원',en:'DAMA',abbr:'DAMA',abbrFull:'discharge against medical advice',cat:'처치'},
+  {ko:'중지',en:'discontinue',abbr:'D/C',abbrFull:'discontinue',cat:'처치'},
+  {ko:'약물중독',en:'DI',abbr:'DI',abbrFull:'drug intoxication',cat:'처치'},
+  {ko:'심폐소생술 금지',en:'DNAR',abbr:'DNAR',abbrFull:'do not attempt resuscitation',cat:'처치'},
+  {ko:'도착시 사망',en:'DOA',abbr:'DOA',abbrFull:'dead on arrival',cat:'처치'},
+  {ko:'진단',en:'Dx',abbr:'Dx',abbrFull:'diagnosis',cat:'처치'},
+  {ko:'기침과 심호흡을 격려',en:'ECDB',abbr:'ECDB',abbrFull:'encourage coughing deep breathing',cat:'처치'},
+  {ko:'근육주사',en:'IM',abbr:'IM',abbrFull:'intramuscular',cat:'처치'},
+  {ko:'정맥주사',en:'IV',abbr:'IV',abbrFull:'intravenous',cat:'처치'},
+  {ko:'정맥확보',en:'KVO',abbr:'KVO',abbrFull:'keep vein open',cat:'처치'},
+  {ko:'의식수준',en:'LOC',abbr:'LOC',abbrFull:'level of consciousness',cat:'처치'},
+  {ko:'메치실린내성 황색포도상구균',en:'MRSA',abbr:'MRSA',abbrFull:'methicillin-resistant staphylococcus aureus',cat:'처치'},
+  {ko:'경구 투여 금지',en:'NPO',abbr:'NPO',abbrFull:'nothing by mouth',cat:'처치'},
+  {ko:'비스테로이드제 항 감염약',en:'NSAID',abbr:'NSAID',abbrFull:'non-steroidal anti-inflammatory drug',cat:'처치'},
+  {ko:'오심, 구토, 설사, 변비',en:'N/V/D/C',abbr:'N/V/D/C',abbrFull:'nausea, vomiting, diarrhea, constipation',cat:'처치'},
+  {ko:'우안',en:'OD',abbr:'OD',abbrFull:'oculus dexter',cat:'처치'},
+  {ko:'좌안',en:'OS',abbr:'OS',abbrFull:'oculus sinister',cat:'처치'},
+  {ko:'양안',en:'OU',abbr:'OU',abbrFull:'oculus unitas',cat:'처치'},
+  {ko:'환자 조절 무통증',en:'PCA',abbr:'PCA',abbrFull:'patient controlled analgesia',cat:'처치'},
+  {ko:'경피 내시경 위루술',en:'PEG',abbr:'PEG',abbrFull:'percutaneous endoscopic gastrostomy',cat:'처치'},
+  {ko:'필요시 언제든지',en:'PRN',abbr:'PRN',abbrFull:'pro re nata',cat:'처치'},
+  {ko:'경피간 담도 배액술',en:'PTBD',abbr:'PTBD',abbrFull:'percutaneous transhepatic biliary drainge',cat:'처치'},
+  {ko:'방사선 요법',en:'RT',abbr:'RT',abbrFull:'radiation therapy',cat:'처치'},
+  {ko:'수동적운동범위',en:'ROM',abbr:'ROM',abbrFull:'range of motion',cat:'처치'},
+  {ko:'교통사고',en:'TA',abbr:'TA',abbrFull:'traffic accident',cat:'처치'},
+  {ko:'총 비경구적 영양',en:'TPN',abbr:'TPN',abbrFull:'total parenteral nutrition',cat:'처치'},
+  {ko:'치료',en:'treatment',abbr:'Tx',abbrFull:'treatment',cat:'처치'},
+  {ko:'반코마이신 내성 장구균',en:'VRE',abbr:'VRE',abbrFull:'vancomycin resistant enterococci',cat:'처치'},
+  {ko:'신선한 냉동 혈장',en:'FFP',abbr:'FFP',abbrFull:'fresh frozen plasma',cat:'처치'},
+  {ko:'철 결핍성 빈혈',en:'IDA',abbr:'IDA',abbrFull:'iron deficiency anemia',cat:'처치'},
+  {ko:'현병력',en:'PI',abbr:'PI',abbrFull:'present illness',cat:'처치'},
+  {ko:'현 상태',en:'S/P',abbr:'S/P',abbrFull:'status post',cat:'처치'},
+  {ko:'결핵증',en:'TB',abbr:'TB',abbrFull:'tuberculosis',cat:'처치'},
+  {ko:'하루 건너',en:'E.O.D',abbr:'E.O.D',abbrFull:'every other day',cat:'처치'},
+  {ko:'원인불명열',en:'FUO',abbr:'FUO',abbrFull:'fever unknown origin',cat:'처치'},
+  {ko:'두통',en:'headache',abbr:'HA',abbrFull:'headach',cat:'처치'},
+  {ko:'취침시간',en:'HS',abbr:'HS',abbrFull:'hours of sleep, bedtime',cat:'처치'},
+  {ko:'섭취와 배액',en:'I&O',abbr:'I&O',abbrFull:'intake & output',cat:'처치'},
+  {ko:'정신 박약 / 승모판 역류',en:'MR',abbr:'MR',abbrFull:'mental retardation / mitral valve regurgitation',cat:'처치'},
+];
+
+var selectedCats = ['all'];
+var selectedDir = 'ko-en';
+var selectedMode = 'mc';
+var quizWords = [];
+var currentIdx = 0;
+var correctCount = 0;
+var wrongCount = 0;
+var wrongItems = [];
+var answered = false;
+var correctAnswer = '';
+
+function showScreen(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove('active');
+  }
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function getPool() {
+  var pool = WORDS.slice();
+  if (selectedDir === 'abbr') {
+    pool = pool.filter(function(w) { return w.abbr; });
+  }
+  if (!selectedCats.includes('all')) {
+    pool = pool.filter(function(w) { return selectedCats.indexOf(w.cat) !== -1; });
+  }
+  return pool;
+}
+
+function startQuiz(useWords) {
+  var pool = useWords || getPool();
+  if (pool.length < 4) {
+    alert('선택한 조건에 단어가 너무 적어요. 카테고리를 더 선택해주세요.');
+    return;
+  }
+  var countEl = document.getElementById('countRange');
+  var count = Math.min(parseInt(countEl ? countEl.value : 20) || 20, pool.length);
+  quizWords = shuffle(pool).slice(0, count);
+  currentIdx = 0; correctCount = 0; wrongCount = 0; wrongItems = [];
+  showScreen('quizScreen');
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  var w = quizWords[currentIdx];
+  var total = quizWords.length;
+  document.getElementById('progressText').textContent = (currentIdx + 1) + ' / ' + total;
+  document.getElementById('progressFill').style.width = Math.round((currentIdx / total) * 100) + '%';
+  document.getElementById('scoreO').textContent = correctCount;
+  document.getElementById('scoreX').textContent = wrongCount;
+  document.getElementById('quizBadge').textContent = w.cat;
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  var question, answer, sub = '';
+  if (selectedDir === 'ko-en') {
+    question = w.ko; answer = w.en;
+    document.getElementById('qLabel').textContent = '영어로는?';
+    if (w.abbr) sub = '약어: ' + w.abbr;
+  } else if (selectedDir === 'en-ko') {
+    question = w.en; answer = w.ko;
+    document.getElementById('qLabel').textContent = '한국어로는?';
+  } else {
+    question = w.abbr; answer = w.abbrFull || w.en;
+    document.getElementById('qLabel').textContent = '약어의 뜻은?';
+    sub = '관련 한국어: ' + w.ko;
+  }
+  document.getElementById('qWord').textContent = question;
+  document.getElementById('qSub').textContent = sub;
+  correctAnswer = answer;
+
+  if (selectedMode === 'mc') {
+    buildChoices(w, answer);
+    document.getElementById('mcArea').style.display = 'grid';
+    document.getElementById('saArea').style.display = 'none';
+  } else {
+    document.getElementById('mcArea').style.display = 'none';
+    document.getElementById('saArea').style.display = 'flex';
+    var inp = document.getElementById('saInput');
+    inp.value = '';
+    inp.className = 'answer-input';
+    inp.disabled = false;
+  }
+}
+
+function buildChoices(correct, correctAns) {
+  var pool = getPool().filter(function(w) { return w !== correct; });
+  pool = shuffle(pool);
+  var distractors = [];
+  for (var i = 0; i < pool.length && distractors.length < 3; i++) {
+    var w = pool[i];
+    var val;
+    if (selectedDir === 'ko-en') val = w.en;
+    else if (selectedDir === 'en-ko') val = w.ko;
+    else val = w.abbrFull || w.en;
+    if (val && val !== correctAns) distractors.push(val);
+  }
+  var options = shuffle([correctAns].concat(distractors.slice(0, 3)));
+  var nums = ['①','②','③','④'];
+  var area = document.getElementById('mcArea');
+  area.innerHTML = '';
+  options.forEach(function(opt, i) {
+    var btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="choice-num">' + nums[i] + '</span><span>' + opt + '</span>';
+    (function(o, b) {
+      bindTap(b, function() { selectChoice(b, o, correctAns); });
+    })(opt, btn);
+    area.appendChild(btn);
+  });
+}
+
+function selectChoice(btn, chosen, correct) {
+  if (answered) return;
+  answered = true;
+  var all = document.querySelectorAll('.choice-btn');
+  for (var i = 0; i < all.length; i++) {
+    all[i].disabled = true;
+    var txt = all[i].querySelector('span:last-child').textContent;
+    if (txt === correct) all[i].classList.add('correct');
+    else if (all[i] === btn && txt !== correct) all[i].classList.add('wrong');
+  }
+  showFeedback(chosen === correct, correct);
+}
+
+function submitShort() {
+  if (answered) return;
+  var inp = document.getElementById('saInput');
+  var userAns = inp.value.trim().toLowerCase();
+  var correct = correctAnswer;
+  var correctNorm = correct.toLowerCase();
+  var isCorrect = userAns === correctNorm ||
+    userAns.replace(/[^a-z0-9가-힣]/g,'') === correctNorm.replace(/[^a-z0-9가-힣]/g,'') ||
+    correctNorm.split('/').some(function(s) { return userAns === s.trim().toLowerCase(); });
+  answered = true;
+  inp.disabled = true;
+  inp.className = 'answer-input ' + (isCorrect ? 'correct' : 'wrong');
+  showFeedback(isCorrect, correct);
+}
+
+function showFeedback(isCorrect, correct) {
+  var fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  document.getElementById('feedbackResult').textContent = isCorrect ? '✓ 정답!' : '✗ 오답';
+  document.getElementById('feedbackAnswer').textContent = isCorrect ? '잘 하셨어요!' : '정답: ' + correct;
+  document.getElementById('feedbackSub').textContent = '';
+  if (isCorrect) { correctCount++; } else { wrongCount++; wrongItems.push(quizWords[currentIdx]); }
+  document.getElementById('scoreO').textContent = correctCount;
+  document.getElementById('scoreX').textContent = wrongCount;
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= quizWords.length) showResult();
+  else showQuestion();
+}
+
+function showResult() {
+  showScreen('resultScreen');
+  var total = quizWords.length;
+  var pct = Math.round((correctCount / total) * 100);
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('rTotal').textContent = total;
+  document.getElementById('rCorrect').textContent = correctCount;
+  document.getElementById('rWrong').textContent = wrongCount;
+  var msg = '수고하셨어요! 🎉';
+  if (pct >= 90) msg = '완벽해요! 🏆';
+  else if (pct >= 70) msg = '잘 하셨어요! 👍';
+  else if (pct < 50) msg = '조금 더 연습해봐요 💪';
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultDetail').textContent = total + '문제 중 ' + correctCount + '개 정답';
+  var wl = document.getElementById('wrongList');
+  if (wrongItems.length > 0) {
+    var html = '<div class="wrong-list-title">오답 목록 (' + wrongItems.length + '개)</div>';
+    wrongItems.forEach(function(w) {
+      var q, a;
+      if (selectedDir === 'ko-en') { q = w.ko; a = w.en; }
+      else if (selectedDir === 'en-ko') { q = w.en; a = w.ko; }
+      else { q = w.abbr; a = w.abbrFull || w.en; }
+      html += '<div class="wrong-item"><span class="wrong-item-q">' + q + '</span><span class="wrong-item-a">' + a + '</span></div>';
+    });
+    wl.innerHTML = html;
+  } else { wl.innerHTML = ''; }
+}
+
+// iOS 호환 클릭 헬퍼: click + touchend 동시 바인딩
+function bindTap(el, handler) {
+  if (!el) return;
+  var fired = false;
+  el.addEventListener('touchend', function(e) {
+    if (fired) return;
+    fired = true;
+    setTimeout(function() { fired = false; }, 400);
+    e.preventDefault();
+    handler.call(el, e);
+  }, false);
+  el.addEventListener('click', function(e) {
+    if (fired) return;
+    fired = true;
+    setTimeout(function() { fired = false; }, 400);
+    handler.call(el, e);
+  }, false);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  // 카테고리 pills
+  var pills = document.querySelectorAll('#catGroup .pill');
+  for (var i = 0; i < pills.length; i++) {
+    (function(el) {
+      bindTap(el, function() {
+        var cat = el.getAttribute('data-cat');
+        if (cat === 'all') {
+          selectedCats = ['all'];
+          var allPills = document.querySelectorAll('#catGroup .pill');
+          for (var j = 0; j < allPills.length; j++) allPills[j].classList.remove('active');
+          el.classList.add('active');
+        } else {
+          var allBtn = document.querySelector('#catGroup .pill[data-cat="all"]');
+          allBtn.classList.remove('active');
+          if (selectedCats.indexOf('all') !== -1) selectedCats = [];
+          var idx = selectedCats.indexOf(cat);
+          if (idx !== -1) { selectedCats.splice(idx, 1); el.classList.remove('active'); }
+          else { selectedCats.push(cat); el.classList.add('active'); }
+          if (selectedCats.length === 0) { selectedCats = ['all']; allBtn.classList.add('active'); }
+        }
+      });
+    })(pills[i]);
+  }
+
+  // 방향 카드
+  var dirCards = document.querySelectorAll('.dir-card');
+  for (var i = 0; i < dirCards.length; i++) {
+    (function(el) {
+      bindTap(el, function() {
+        var all = document.querySelectorAll('.dir-card');
+        for (var j = 0; j < all.length; j++) all[j].classList.remove('active');
+        el.classList.add('active');
+        selectedDir = el.getAttribute('data-dir');
+      });
+    })(dirCards[i]);
+  }
+
+  // 모드 카드
+  var modeCards = document.querySelectorAll('.mode-card');
+  for (var i = 0; i < modeCards.length; i++) {
+    (function(el) {
+      bindTap(el, function() {
+        var all = document.querySelectorAll('.mode-card');
+        for (var j = 0; j < all.length; j++) all[j].classList.remove('active');
+        el.classList.add('active');
+        selectedMode = el.getAttribute('data-mode');
+      });
+    })(modeCards[i]);
+  }
+
+  // 문제 수 슬라이더
+  var range = document.getElementById('countRange');
+  var countVal = document.getElementById('countVal');
+  if (range && countVal) {
+    var updateCount = function() { countVal.textContent = range.value; };
+    range.addEventListener('input', updateCount);
+    range.addEventListener('change', updateCount);
+  }
+
+  // 퀴즈 시작
+  bindTap(document.getElementById('startBtn'), function() { startQuiz(); });
+
+  // 주관식 제출
+  bindTap(document.getElementById('submitBtn'), function() { submitShort(); });
+  document.getElementById('saInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.keyCode === 13) submitShort();
+  });
+
+  // 다음 문제
+  bindTap(document.getElementById('nextBtn'), function() { nextQuestion(); });
+
+  // 결과화면 버튼
+  bindTap(document.getElementById('retryWrongBtn'), function() {
+    if (wrongItems.length === 0) { alert('오답이 없어요!'); return; }
+    startQuiz(wrongItems.slice());
+  });
+  bindTap(document.getElementById('goSetupBtn'), function() {
+    showScreen('setupScreen');
+  });
+});
+</script>
+</body>
+</html>
